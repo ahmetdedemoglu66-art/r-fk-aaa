@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rıfkı Asistan V3.0</title>
+    <style>
+        body { background-color: #121212; color: #e0e0e0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; flex-direction: column; height: 100vh; margin: 0; }
+        #chat { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; }
+        .msg { max-width: 80%; margin-bottom: 15px; padding: 12px 18px; border-radius: 20px; line-height: 1.4; }
+        .rifki-msg { background-color: #1e3a5f; color: #00aaff; align-self: flex-start; border-bottom-left-radius: 2px; font-weight: bold; }
+        .user-msg { background-color: #2e7d32; color: #ffffff; align-self: flex-end; border-bottom-right-radius: 2px; }
+        #input-area { padding: 15px; background: #1e1e1e; display: flex; align-items: center; gap: 10px; border-top: 1px solid #333; }
+        input { flex: 1; padding: 12px; border-radius: 25px; border: none; background: #2c2c2c; color: white; outline: none; }
+        button { background: #00aaff; border: none; color: white; border-radius: 50%; width: 45px; height: 45px; cursor: pointer; font-size: 20px; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
+        button:hover { background: #0088cc; }
+        .mic-btn { background: #f44336; } /* Mikrofon butonu kırmızı */
+    </style>
+</head>
+<body>
+
+<div id="chat">
+    <div class="msg rifki-msg">Rıfkı: Selam Ahmet! Klasik sesim ve mikrofonumla hazırım. sjsjsj</div>
+</div>
+
+<div id="input-area">
+    <button class="mic-btn" onclick="sesiDinle()">🎤</button>
+    <input type="text" id="msg" placeholder="Bir şeyler söyle veya yaz..." onkeypress="if(event.keyCode==13) gonder()">
+    <button onclick="gonder()">🚀</button>
+</div>
+
+<script>
+    // 1. RIFKI'NIN KLASİK SESİ
+    function konus(metin) {
+        window.speechSynthesis.cancel(); 
+        let ses = new SpeechSynthesisUtterance(metin);
+        ses.lang = 'tr-TR'; 
+        ses.rate = 1.1;  // Hafif hızlı
+        ses.pitch = 0.8; // Hafif kalın/robotik (Klasik Rıfkı)
+        window.speechSynthesis.speak(ses);
+    }
+
+    // 2. SES TANIMA (MİKROFON) ÖZELLİĞİ
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = SpeechRecognition ? new SpeechRecognition() : null;
+
+    if (recognition) {
+        recognition.lang = 'tr-TR';
+        recognition.onresult = (event) => {
+            const söz = event.results[0][0].transcript;
+            document.getElementById("msg").value = söz;
+            gonder();
+        };
+    }
+
+    function sesiDinle() {
+        if (recognition) {
+            recognition.start();
+            konus("Dinliyorum Ahmet...");
+        } else {
+            alert("Maalesef bu cihazda ses tanıma desteklenmiyor.");
+        }
+    }
+
+    // 3. MESAJ GÖNDERME VE ZEKA
+    function gonder() {
+        let input = document.getElementById("msg");
+        let chat = document.getElementById("chat");
+        let yazi = input.value.trim();
+        if(!yazi) return;
+
+        chat.innerHTML += `<div class="msg user-msg">${yazi}</div>`;
+        
+        let cevap = "Bunu henüz çözemedim ama üzerinde çalışıyorum Ahmet!";
+        let lower = yazi.toLowerCase();
+
+        // Rıfkı'nın Basit Mantığı
+        if(lower.includes("selam")) cevap = "Aleyküm selam Ahmet bey, hoş geldin kral!";
+        else if(lower.includes("naber")) cevap = "İyidir be Ahmet, kodlar arasında yuvarlanıp gidiyoruz. Sende ne var ne yok?";
+        else if(lower.includes("oruç")) cevap = "Allah kabul etsin kardeşim, iftara az kaldı sabret! sjsjsj";
+        else if(lower.includes("kimsin")) cevap = "Ben Ahmet'in baş belası asistanı Rıfkıyım!";
+
+        setTimeout(() => {
+            chat.innerHTML += `<div class="msg rifki-msg">Rıfkı: ${cevap}</div>`;
+            chat.scrollTop = chat.scrollHeight;
+            konus(cevap);
+        }, 600);
+
+        input.value = "";
+    }
+
+    // Ekranın kapanmasını engellemeye çalış (WakeLock)
+    if ('wakeLock' in navigator) {
+        navigator.wakeLock.request('screen').catch(err => console.log("WakeLock aktif edilemedi."));
+    }
+</script>
+
+</body>
+</html>
